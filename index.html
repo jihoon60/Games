@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Casino Games</title>
+    <style>
+        * { 
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        
+        body { 
+            margin: 0; 
+            background-color: #050505; 
+            color: white; 
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            overflow: hidden; 
+        }
+        
+        /* 시작 화면 */
+        .start-screen { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: #050505; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 3000; 
+        }
+        .start-screen.hidden { display: none; }
+        .game-select-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 30px; 
+            align-items: center; 
+            padding: 20px;
+        }
+        .start-title { 
+            font-size: 3em; 
+            font-weight: bold; 
+            color: #00ff9d; 
+            margin-bottom: 5px; 
+            text-shadow: 0 0 20px rgba(0, 255, 157, 0.5); 
+        }
+        .beta-version {
+            font-size: 0.9em;
+            color: #91949a;
+            margin-bottom: 20px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+        .game-select-btn { 
+            background: #1a1c22; 
+            border: 2px solid #00ff9d; 
+            padding: 20px 60px; 
+            border-radius: 12px; 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: #fff; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 20px rgba(0, 255, 157, 0.2); 
+            touch-action: manipulation;
+        }
+        .game-select-btn:hover { 
+            background: #00ff9d; 
+            color: #000; 
+            transform: translateY(-3px); 
+            box-shadow: 0 6px 30px rgba(0, 255, 157, 0.4); 
+        }
+        .game-select-btn:active { 
+            transform: translateY(-1px); 
+        }
+        
+        /* 게임 선택 모달 */
+        .game-select-modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0, 0, 0, 0.9); 
+            display: none; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 3500; 
+            opacity: 0; 
+            transition: opacity 0.3s ease; 
+        }
+        .game-select-modal.active { display: flex; opacity: 1; }
+        .game-select-content { 
+            background: #1a1c22; 
+            border: 2px solid #00ff9d; 
+            border-radius: 15px; 
+            padding: 40px 50px; 
+            box-shadow: 0 0 40px rgba(0, 255, 157, 0.3); 
+            transform: scale(0.8); 
+            transition: transform 0.3s ease; 
+            max-width: 90%;
+        }
+        .game-select-modal.active .game-select-content { transform: scale(1); }
+        .game-select-title { 
+            font-size: 2em; 
+            font-weight: bold; 
+            color: #00ff9d; 
+            margin-bottom: 30px; 
+            text-align: center; 
+        }
+        .game-list { display: flex; flex-direction: column; gap: 15px; }
+        .game-list-item { 
+            background: #0f1014; 
+            border: 2px solid #2a2c33; 
+            padding: 18px 50px; 
+            border-radius: 10px; 
+            font-size: 1.3em; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            text-align: center; 
+            min-width: 300px; 
+            touch-action: manipulation;
+        }
+        .game-list-item:hover { 
+            background: #2f323b; 
+            border-color: #00ff9d; 
+            transform: scale(1.05); 
+        }
+        
+        .game-container { 
+            display: none; 
+            width: 850px; 
+            height: 600px; 
+            background: #0f1014; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 0 40px rgba(0,0,0,0.7); 
+            border: 1px solid #2a2c33; 
+            position: relative; 
+        }
+        .game-container.active { display: flex; }
+        
+        /* 햄버거 메뉴 */
+        .hamburger-menu { 
+            position: absolute; 
+            top: 20px; 
+            left: 20px; 
+            z-index: 1000; 
+            cursor: pointer; 
+            display: none; 
+            align-items: center; 
+            gap: 12px; 
+            touch-action: manipulation;
+        }
+        .hamburger-menu.active { display: flex; }
+        .hamburger-icon { 
+            width: 30px; 
+            height: 25px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            flex-shrink: 0; 
+        }
+        .hamburger-icon span { 
+            display: block; 
+            height: 3px; 
+            background: #00ff9d; 
+            border-radius: 2px; 
+            transition: 0.3s; 
+        }
+        .hamburger-icon.active span:nth-child(1) { transform: rotate(45deg) translate(8px, 8px); }
+        .hamburger-icon.active span:nth-child(2) { opacity: 0; }
+        .hamburger-icon.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+        
+        .game-change-error { 
+            color: #ef4444; 
+            font-size: 13px; 
+            font-weight: bold; 
+            display: none; 
+            white-space: nowrap; 
+            pointer-events: none; 
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.3); 
+        }
+
+        .menu-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: -100%; 
+            width: 280px; 
+            height: 100vh; 
+            background: #1a1c22; 
+            transition: 0.5s; 
+            z-index: 999; 
+            box-shadow: 2px 0 20px rgba(0,0,0,0.5); 
+            padding: 80px 20px 20px 20px; 
+        }
+        .menu-overlay.active { left: 0; }
+        .menu-item { 
+            padding: 15px 20px; 
+            margin: 10px 0; 
+            background: #0f1014; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            border: 1px solid #2a2c33; 
+            touch-action: manipulation;
+        }
+        .menu-item:hover { 
+            background: #2f323b; 
+            border-color: #00ff9d; 
+        }
+        .menu-item.active { 
+            background: #2f323b; 
+            border-color: #00ff9d; 
+        }
+        
+        /* 사이드바 */
+        .sidebar { 
+            width: 240px; 
+            background: #1a1c22; 
+            padding: 30px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 30px; 
+            border-right: 1px solid #2a2c33; 
+            z-index: 10; 
+            position: relative; 
+        }
+        .help-icon { 
+            position: absolute; 
+            top: 12px; 
+            right: 12px; 
+            width: 18px; 
+            height: 18px; 
+            border-radius: 50%; 
+            border: 1.5px solid #555; 
+            color: #555; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 11px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            touch-action: manipulation;
+            z-index: 10;
+        }
+        .help-icon:hover { 
+            border-color: #aaa; 
+            color: #aaa; 
+        }
+        
+        /* 게임 룰 모달 */
+        .rule-modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0, 0, 0, 0.8); 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 2000; 
+            padding: 20px;
+        }
+        .rule-modal.active { display: flex; }
+        .rule-content { 
+            background: #1a1c22; 
+            border: 2px solid #00ff9d;
+            border-radius: 12px; 
+            padding: 30px 40px; 
+            max-width: 500px; 
+            width: 100%;
+            position: relative; 
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .rule-title { 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: #00ff9d; 
+            margin-bottom: 20px; 
+            text-align: center; 
+        }
+        .rule-text { 
+            color: #e0e0e0; 
+            line-height: 1.8; 
+            font-size: 0.95em; 
+        }
+        .rule-text ul { margin: 10px 0; padding-left: 20px; }
+        .rule-text li { margin: 8px 0; }
+        .close-rule-btn { 
+            position: absolute; 
+            top: 15px; 
+            right: 20px; 
+            background: none; 
+            border: none; 
+            color: #aaa; 
+            font-size: 24px; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            touch-action: manipulation;
+        }
+        .close-rule-btn:hover { color: #fff; }
+        
+        .control-section { display: flex; flex-direction: column; gap: 12px; }
+        .balance-section { margin-top: -10px; gap: 0 !important; }
+        .label-wrapper { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .label { 
+            font-size: 10px; 
+            color: #91949a; 
+            font-weight: bold; 
+            margin-bottom: 0; 
+        }
+        .risk-error-msg { 
+            color: #ef4444; 
+            font-size: 9px; 
+            font-weight: bold; 
+            display: none; 
+            white-space: nowrap; 
+        }
+        
+        .risk-btns { 
+            display: flex; 
+            gap: 5px; 
+            background: #0a0b0e; 
+            padding: 4px; 
+            border-radius: 5px; 
+        }
+        .risk-btns button { 
+            flex: 1; 
+            background: transparent; 
+            border: none; 
+            color: #555; 
+            padding: 8px; 
+            font-size: 10px; 
+            cursor: pointer; 
+            border-radius: 3px; 
+            font-weight: bold; 
+            transition: 0.2s; 
+            position: relative; 
+            touch-action: manipulation;
+        }
+        .risk-btns button.active { background: #2f323b; color: #fff; }
+        .risk-btns button.unlocked { color: #aaa; }
+        .risk-btns button.locked::after { 
+            content: '🔒'; 
+            font-size: 8px; 
+            position: absolute; 
+            top: -2px; 
+            right: -2px; 
+        }
+
+        .bet-input-container { 
+            background: #0a0b0e; 
+            display: flex; 
+            align-items: center; 
+            padding: 10px; 
+            border-radius: 4px; 
+            border: 1px solid #2f323b; 
+            transition: 0.2s; 
+        }
+        .bet-input-container:focus-within { 
+            border-color: #00ff9d; 
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.1); 
+        }
+        .currency-symbol { 
+            color: #91949a; 
+            font-size: 14px; 
+            font-weight: bold; 
+            margin-right: 5px; 
+        }
+        .bet-input-container input { 
+            background: transparent; 
+            border: none; 
+            color: #fff; 
+            width: 100%; 
+            text-align: right; 
+            outline: none; 
+            font-weight: bold; 
+            font-size: 14px; 
+        }
+
+        .error-text { 
+            color: #ef4444; 
+            font-size: 11px; 
+            margin-top: 5px; 
+            display: none; 
+            font-weight: 500; 
+        }
+
+        .bet-btn { 
+            background: #00ff9d; 
+            border: none; 
+            padding: 18px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 1.1em; 
+            cursor: pointer; 
+            margin-top: auto; 
+            color: #000; 
+            transition: all 0.15s ease; 
+            box-shadow: 0 4px #00a365; 
+            position: relative; 
+            outline: none; 
+            touch-action: manipulation;
+        }
+        .bet-btn:hover { 
+            background: #33ffb1; 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px #00a365; 
+        }
+        .bet-btn:active { 
+            transform: translateY(2px); 
+            box-shadow: 0 1px #00a365; 
+        }
+        .bet-btn:disabled { 
+            background: #555; 
+            cursor: not-allowed; 
+            box-shadow: 0 4px #333; 
+        }
+
+        .board-area { 
+            flex: 1; 
+            position: relative; 
+            background: radial-gradient(circle, #1a1c2e 0%, #050505 100%); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+        }
+        
+        .board-area::before {
+            content: ""; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0;
+            background: radial-gradient(circle, #251a2e 0%, #050505 100%);
+            animation: waterColorAnimation 5s infinite ease-in-out;
+            z-index: 0;
+        }
+        @keyframes waterColorAnimation { 
+            0%, 100% { opacity: 0; } 
+            50% { opacity: 1; } 
+        }
+
+        #plinkoCanvas, .ladder-container { 
+            position: relative; 
+            z-index: 1; 
+        }
+        
+        #tooltip { 
+            position: absolute; 
+            background: rgba(0, 0, 0, 0.95); 
+            border: 1px solid transparent; 
+            padding: 12px; 
+            border-radius: 8px; 
+            font-size: 13px; 
+            pointer-events: none; 
+            display: none; 
+            z-index: 100; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8); 
+            line-height: 1.6; 
+            transition: border-color 0.2s ease; 
+        }
+        
+        .ladder-container { 
+            display: none; 
+            width: 100%; 
+            height: 100%; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 30px; 
+            padding: 40px; 
+        }
+        .ladder-container.active { display: flex; }
+        .choice-buttons { display: flex; gap: 20px; }
+        .choice-btn { 
+            background: #2f323b; 
+            border: 2px solid #00ff9d; 
+            padding: 20px 40px; 
+            border-radius: 12px; 
+            font-weight: bold; 
+            font-size: 1.3em; 
+            cursor: pointer; 
+            color: #fff; 
+            transition: 0.2s; 
+            box-shadow: 0 4px 15px rgba(0, 255, 157, 0.2); 
+            touch-action: manipulation;
+        }
+        .choice-btn:hover { 
+            background: #00ff9d; 
+            color: #000; 
+            transform: scale(1.05); 
+        }
+        .choice-btn.selected { 
+            background: #00ff9d; 
+            color: #000; 
+        }
+        .countdown { 
+            font-size: 4em; 
+            font-weight: bold; 
+            color: #00ff9d; 
+        }
+        .result-message { 
+            font-size: 3em; 
+            font-weight: bold; 
+            padding: 30px 60px; 
+            border-radius: 12px; 
+            animation: fadeIn 0.5s; 
+            text-align: center; 
+        }
+        .result-message.win { 
+            color: #00ff9d; 
+            background: rgba(0, 255, 157, 0.1); 
+            border: 2px solid #00ff9d; 
+        }
+        .result-message.lose { 
+            color: #ef4444; 
+            background: rgba(239, 68, 68, 0.1); 
+            border: 2px solid #ef4444; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: scale(0.8); } 
+            to { opacity: 1; transform: scale(1); } 
+        }
+        .reset-btn { 
+            background: #2f323b; 
+            border: 1px solid #00ff9d; 
+            padding: 12px 30px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            color: #fff; 
+            transition: 0.2s; 
+            margin-top: 20px; 
+            display: block; 
+            margin-left: auto; 
+            margin-right: auto; 
+            touch-action: manipulation;
+        }
+        .reset-btn:hover { 
+            background: #00ff9d; 
+            color: #000; 
+        }
+
+        /* 개발자 치트 패널 */
+        .dev-cheat-panel { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+            z-index: 3000; 
+        }
+        .cheat-btn { 
+            background: rgba(26, 28, 34, 0.9); 
+            border: 1px solid #555; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            color: #aaa; 
+            transition: 0.2s; 
+            font-size: 0.9em; 
+            backdrop-filter: blur(10px); 
+            touch-action: manipulation;
+        }
+        .cheat-btn:hover { 
+            background: rgba(47, 50, 59, 0.95); 
+            border-color: #00ff9d; 
+            color: #00ff9d; 
+            transform: translateX(-3px); 
+        }
+        .cheat-btn:active { 
+            transform: translateX(-3px) scale(0.98); 
+        }
+
+        /* 슬롯머신 스타일 */
+        .slot-container { 
+            display: none; 
+            width: 100%; 
+            height: 100%; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 30px; 
+        }
+        .slot-container.active { display: flex; }
+        .slot-machine { 
+            display: flex; 
+            gap: 15px; 
+            background: #0a0b0e; 
+            padding: 30px; 
+            border-radius: 15px; 
+            border: 3px solid #2a2c33; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+        }
+        .slot-reel { 
+            width: 100px; 
+            height: 300px; 
+            background: #1a1c22; 
+            border: 2px solid #00ff9d; 
+            border-radius: 8px; 
+            overflow: hidden; 
+            position: relative; 
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5); 
+        }
+        .reel-strip { 
+            position: absolute; 
+            width: 100%; 
+            transition: top 0.1s linear; 
+        }
+        .slot-symbol { 
+            width: 100px; 
+            height: 100px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-bottom: 1px solid #2a2c33; 
+        }
+        .slot-symbol svg { 
+            width: 60px; 
+            height: 60px; 
+        }
+        .slot-result { 
+            font-size: 1.5em; 
+            font-weight: bold; 
+            color: #00ff9d; 
+            min-height: 40px; 
+            text-align: center; 
+            transition: none; 
+            animation: none; 
+        }
+
+        /* 모바일 최적화 (768px 이하) */
+        @media (max-width: 768px) {
+            body {
+                position: fixed;
+                width: 100%;
+                height: 100%;
+            }
+
+            .start-title {
+                font-size: clamp(1.8em, 8vw, 3em);
+            }
+            
+            .beta-version {
+                font-size: clamp(0.75em, 3vw, 0.9em);
+            }
+
+            .game-select-btn {
+                padding: 15px 50px;
+                font-size: clamp(1.1em, 5vw, 1.5em);
+            }
+
+            .game-select-content {
+                padding: 30px 25px;
+                max-width: 90%;
+            }
+
+            .game-select-title {
+                font-size: clamp(1.3em, 6vw, 2em);
+            }
+
+            .game-list-item {
+                padding: 15px 30px;
+                font-size: clamp(1em, 4.5vw, 1.3em);
+                min-width: auto;
+            }
+
+            .game-container {
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                border-radius: 0;
+                flex-direction: column;
+            }
+
+            .hamburger-menu {
+                top: 15px;
+                left: 15px;
+            }
+
+            .hamburger-icon {
+                width: 28px;
+                height: 22px;
+            }
+
+            .game-change-error {
+                font-size: 11px;
+                position: absolute;
+                left: 50px;
+            }
+
+            .menu-overlay {
+                width: 70vw;
+                max-width: 280px;
+                height: 100dvh;
+                padding: 70px 15px 15px 15px;
+            }
+
+            .menu-item {
+                padding: 14px 18px;
+                margin: 8px 0;
+                font-size: 0.95em;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-top: 1px solid #2a2c33;
+                padding: 15px 15px;
+                gap: 12px;
+                max-height: 45vh;
+                overflow-y: auto;
+            }
+
+            .help-icon {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                width: 24px;
+                height: 24px;
+                font-size: 14px;
+                border: 1.5px solid #555;
+                background: transparent;
+                z-index: 10;
+            }
+
+            .rule-content {
+                padding: 25px 20px;
+                max-width: 90%;
+            }
+
+            .rule-title {
+                font-size: clamp(1.2em, 5vw, 1.5em);
+                padding-right: 25px;
+            }
+
+            .rule-text {
+                font-size: clamp(0.85em, 3.5vw, 0.95em);
+                line-height: 1.7;
+            }
+
+            .rule-text ul {
+                margin: 8px 0;
+                padding-left: 18px;
+            }
+
+            .rule-text li {
+                margin: 6px 0;
+            }
+
+            .close-rule-btn {
+                font-size: 28px;
+                width: 30px;
+                height: 30px;
+                padding: 0;
+            }
+
+            .control-section {
+                gap: 10px;
+            }
+
+            .label {
+                font-size: clamp(9px, 2.5vw, 10px);
+            }
+
+            .risk-error-msg {
+                font-size: clamp(8px, 2.2vw, 9px);
+            }
+
+            .risk-btns {
+                gap: 4px;
+                padding: 3px;
+            }
+
+            .risk-btns button {
+                padding: 10px 6px;
+                font-size: clamp(9px, 2.5vw, 10px);
+            }
+
+            .bet-input-container {
+                padding: 10px 12px;
+            }
+
+            .currency-symbol {
+                font-size: clamp(12px, 3.5vw, 14px);
+            }
+
+            .bet-input-container input {
+                font-size: clamp(12px, 3.5vw, 14px);
+            }
+
+            .error-text {
+                font-size: clamp(9px, 2.5vw, 11px);
+                margin-top: 4px;
+            }
+
+            #balance {
+                font-size: clamp(0.95em, 4vw, 1.1em);
+            }
+
+            .bet-btn {
+                padding: 16px;
+                font-size: clamp(0.95em, 4vw, 1.1em);
+            }
+
+            #tooltip {
+                font-size: clamp(10px, 3vw, 13px);
+                padding: 10px;
+                max-width: 200px;
+                line-height: 1.5;
+            }
+
+            .ladder-container {
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .choice-buttons {
+                gap: 15px;
+            }
+
+            .choice-btn {
+                padding: 18px 35px;
+                font-size: clamp(1.1em, 5vw, 1.3em);
+            }
+
+            .countdown {
+                font-size: clamp(2.5em, 12vw, 4em);
+            }
+
+            .result-message {
+                font-size: clamp(2em, 10vw, 3em);
+                padding: 25px 40px;
+            }
+
+            .reset-btn {
+                padding: 12px 25px;
+                margin-top: 15px;
+                font-size: clamp(0.9em, 4vw, 1em);
+            }
+
+            .dev-cheat-panel {
+                bottom: auto;
+                right: 10px;
+                top: 60px;
+                gap: 6px;
+            }
+
+            .cheat-btn {
+                padding: 6px 10px;
+                font-size: clamp(0.65em, 2.5vw, 0.8em);
+            }
+
+            .slot-container {
+                gap: 20px;
+                padding: 15px;
+            }
+
+            .slot-machine {
+                gap: clamp(8px, 2vw, 15px);
+                padding: clamp(15px, 4vw, 30px);
+            }
+
+            .slot-reel {
+                width: clamp(70px, 20vw, 100px);
+                height: clamp(210px, 60vw, 300px);
+            }
+
+            .slot-symbol {
+                width: 100%;
+                height: clamp(70px, 20vw, 100px);
+            }
+
+            .slot-symbol svg {
+                width: clamp(42px, 12vw, 60px);
+                height: clamp(42px, 12vw, 60px);
+            }
+
+            .slot-result {
+                font-size: clamp(1.1em, 5vw, 1.5em);
+                min-height: 30px;
+            }
+        }
+
+        /* 스크롤바 스타일 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0b0e; }
+        ::-webkit-scrollbar-thumb { background: #2a2c33; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00ff9d; }
+    </style>
+</head>
+<body>
+
+    <div id="tooltip"></div>
+    
+    <!-- 시작 화면 -->
+    <div class="start-screen" id="startScreen">
+        <div class="game-select-container">
+            <div class="start-title">Casino Games</div>
+            <div class="beta-version">Beta ver.</div>
+            <button class="game-select-btn" id="gameSelectBtn">게임 종류</button>
+        </div>
+    </div>
+    
+    <!-- 게임 선택 모달 -->
+    <div class="game-select-modal" id="gameSelectModal">
+        <div class="game-select-content">
+            <div class="game-select-title">게임을 선택하세요</div>
+            <div class="game-list">
+                <div class="game-list-item" onclick="startGame('plinko')">Plinko 게임</div>
+                <div class="game-list-item" onclick="startGame('ladder')">사다리 게임</div>
+                <div class="game-list-item" onclick="startGame('slot')">슬롯머신</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 게임 룰 모달 -->
+    <div class="rule-modal" id="ruleModal">
+        <div class="rule-content">
+            <button class="close-rule-btn" onclick="closeRuleModal()">×</button>
+            <div class="rule-title" id="ruleTitle">게임 이용 방법</div>
+            <div class="rule-text" id="ruleText"></div>
+        </div>
+    </div>
+
+    <div class="dev-cheat-panel" id="cheatPanel" style="display: none;">
+        <button class="cheat-btn" onclick="addMoney(200000)"><span class="pc-text">+₩200,000</span><span class="mobile-text">+200K</span></button>
+        <button class="cheat-btn" onclick="addMoney(3000000)"><span class="pc-text">+₩3,000,000</span><span class="mobile-text">+3M</span></button>
+        <button class="cheat-btn" onclick="addMoney(10000000000)">+₩100억</button>
+    </div>
+
+    <div class="hamburger-menu" id="hamburgerMenu">
+        <div class="hamburger-icon" id="hamburgerIcon" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+        <div id="gameChangeError" class="game-change-error">게임 도중에는 변경 할 수 없습니다</div>
+    </div>
+
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-item active" onclick="switchGame('plinko', this)">Plinko 게임</div>
+        <div class="menu-item" onclick="switchGame('ladder', this)">사다리 게임</div>
+        <div class="menu-item" onclick="switchGame('slot', this)">슬롯머신</div>
+    </div>
+
+    <div class="game-container">
+        <div class="board-area">
+            <canvas id="plinkoCanvas"></canvas>
+            <div class="ladder-container" id="ladderContainer">
+                <div id="ladderContent">
+                    <div class="choice-buttons" id="choiceButtons">
+                        <button class="choice-btn" onclick="selectChoice('odd', this)">홀</button>
+                        <button class="choice-btn" onclick="selectChoice('even', this)">짝</button>
+                    </div>
+                </div>
+            </div>
+            <div class="slot-container" id="slotContainer">
+                <div class="slot-machine" id="slotMachine">
+                    <div class="slot-reel" id="reel1"><div class="reel-strip" id="strip1"></div></div>
+                    <div class="slot-reel" id="reel2"><div class="reel-strip" id="strip2"></div></div>
+                    <div class="slot-reel" id="reel3"><div class="reel-strip" id="strip3"></div></div>
+                </div>
+                <div class="slot-result" id="slotResult"></div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="help-icon" onclick="showRuleModal()" style="display: none;">?</div>
+            
+            <div id="plinkoControls" class="control-section">
+                <div style="margin-bottom: 12px;">
+                    <div class="label-wrapper">
+                        <div class="label">난이도 설정</div>
+                        <div id="riskError" class="risk-error-msg">게임 도중에는 난이도 변경을 할 수 없습니다</div>
+                    </div>
+                    <div class="risk-btns" id="riskSelector">
+                        <button id="risk-low" onclick="changeRisk('low', this)" class="active unlocked">낮음</button>
+                        <button id="risk-med" onclick="changeRisk('med', this)" class="locked">중간</button>
+                        <button id="risk-high" onclick="changeRisk('high', this)" class="locked">높음</button>
+                    </div>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 5px;"> 
+                    <div class="label" id="plinkoBetLabel">베팅 금액 (최소 ₩5,000)</div>
+                    <div class="bet-input-container">
+                        <span class="currency-symbol">₩</span>
+                        <input type="text" id="betAmount" value="5,000" oninput="formatBetInput(this)">
+                    </div>
+                    <div id="betErrorPlinko" class="error-text">베팅 금액이 부족합니다</div>
+                </div>
+            </div>
+            
+            <div id="ladderControls" class="control-section" style="display: none;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div class="label">베팅 금액 (최소 ₩5,000)</div>
+                    <div class="bet-input-container">
+                        <span class="currency-symbol">₩</span>
+                        <input type="text" id="ladderBetAmount" value="5,000" oninput="formatBetInput(this)">
+                    </div>
+                    <div id="betErrorLadder" class="error-text">베팅 금액이 부족합니다</div>
+                </div>
+            </div>
+
+            <div id="slotControls" class="control-section" style="display: none;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div class="label">베팅 금액 (보유 자산의 40% 고정)</div>
+                    <div class="bet-input-container">
+                        <span class="currency-symbol">₩</span>
+                        <input type="text" id="slotBetAmount" value="5,000" readonly style="cursor: not-allowed; opacity: 0.7;">
+                    </div>
+                    <div id="betErrorSlot" class="error-text">베팅 금액이 부족합니다</div>
+                </div>
+            </div>
+            
+            <div class="control-section balance-section">
+                <div class="label" style="margin-bottom: 2px;">보유 자산</div>
+                <div id="balance" style="font-weight: bold; font-size: 1.1em; color: #ffca28; margin-top: 1px;">₩ 50,000</div>
+                <div id="balanceError" class="error-text" style="margin-top: 5px;">보유 자산이 부족합니다</div>
+            </div>
+            
+            <button id="dropBtn" class="bet-btn">베팅하기</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('plinkoCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('tooltip');
+        const dropBtn = document.getElementById('dropBtn');
+        const balanceEl = document.getElementById('balance');
+        const balanceError = document.getElementById('balanceError');
+        const betInput = document.getElementById('betAmount');
+        const ladderBetInput = document.getElementById('ladderBetAmount');
+        const plinkoBetLabel = document.getElementById('plinkoBetLabel');
+        const riskErrorMsg = document.getElementById('riskError');
+        
+        const isMobile = window.innerWidth <= 768;
+        
+        // 치트 버튼 텍스트 조정
+        function updateCheatButtonText() {
+            const cheatBtns = document.querySelectorAll('.cheat-btn');
+            const isMobileNow = window.innerWidth <= 768;
+            
+            cheatBtns.forEach(btn => {
+                if (isMobileNow) {
+                    if (btn.textContent.includes('200,000')) btn.textContent = '+200K';
+                    else if (btn.textContent.includes('3,000,000')) btn.textContent = '+3M';
+                } else {
+                    if (btn.textContent.includes('200K')) btn.textContent = '+₩200,000';
+                    else if (btn.textContent.includes('3M')) btn.textContent = '+₩3,000,000';
+                }
+            });
+        }
+        
+        // 캔버스 크기 조정 함수
+        function resizeCanvas() {
+            const container = document.querySelector('.board-area');
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+            
+            if (window.innerWidth <= 768) {
+                // 모바일: 화면에 맞춤
+                const targetRatio = 580 / 500;
+                let newWidth = Math.min(containerWidth * 0.95, 580);
+                let newHeight = newWidth / targetRatio;
+                
+                if (newHeight > containerHeight * 0.95) {
+                    newHeight = containerHeight * 0.95;
+                    newWidth = newHeight * targetRatio;
+                }
+                
+                canvas.width = 580;
+                canvas.height = 500;
+                canvas.style.width = newWidth + 'px';
+                canvas.style.height = newHeight + 'px';
+            } else {
+                // PC: 원본 크기
+                canvas.width = 580;
+                canvas.height = 500;
+                canvas.style.width = '580px';
+                canvas.style.height = '500px';
+            }
+            
+            // 사다리 캔버스 조정
+            if (window.innerWidth <= 768) {
+                const ladderSize = Math.min(containerWidth * 0.9, containerHeight * 0.7, 400);
+                ladderCanvas.width = ladderSize;
+                ladderCanvas.height = ladderSize;
+                ladderCanvas.style.width = ladderSize + 'px';
+                ladderCanvas.style.height = ladderSize + 'px';
+            } else {
+                ladderCanvas.width = 400;
+                ladderCanvas.height = 400;
+                ladderCanvas.style.width = '400px';
+                ladderCanvas.style.height = '400px';
+            }
+        }
+        
+        function formatBetInput(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value === "") { input.value = ""; return; }
+            input.value = Number(value).toLocaleString();
+        }
+
+        function getRawValue(input) {
+            return parseFloat(input.value.replace(/,/g, '')) || 0;
+        }
+
+        const LADDER_MIN_BET = 5000;
+        const PLINKO_MIN_BETS = { low: 5000, med: 20000, high: 1000000 };
+        const SLOT_MIN_BET = 10000;
+        const UNLOCK_COSTS = { low: 0, med: 200000, high: 3000000 };
+
+        const ladderCanvas = document.createElement('canvas');
+        const ladderCtx = ladderCanvas.getContext('2d');
+
+        let balance = 50000; 
+        let currentGame = 'plinko';
+        let ladderChoice = null;
+        let isLadderAnimating = false;
+        let unlockedRisks = { low: true, med: false, high: false };
+        
+        let isSlotSpinning = false;
+        const slotSymbols = ['circle', 'square', 'triangle', 'diamond', 'star', 'hexagon', 'cross'];
+        const slotPayouts = {
+            'circlecirclecircle': 10,
+            'squaresquaresquare': 20,
+            'triangletriangletriangle': 40,
+            'diamonddiamonddiamond': 80,
+            'starstarstar': 160,
+            'hexagonhexagonhexagon': 320,
+            'crosscrosscross': 640
+        };
+        const slotBetInput = document.getElementById('slotBetAmount');
+        
+        // 치트 패널 비밀번호 시스템
+        let cheatUnlocked = false;
+        const CHEAT_PASSWORD = '3967';
+        
+        window.addMoney = (amount) => {
+            if (!cheatUnlocked) {
+                const password = prompt('개발자 전용 기능입니다. 비밀번호를 입력하세요:');
+                if (password === CHEAT_PASSWORD) {
+                    cheatUnlocked = true;
+                    alert('치트 기능이 활성화되었습니다!');
+                } else if (password !== null) {
+                    alert('비밀번호가 틀렸습니다.');
+                    return;
+                } else {
+                    return;
+                }
+            }
+            balance += amount;
+            balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+            if (currentGame === 'slot') updateSlotBetAmount();
+        };
+        
+        function updateSlotBetAmount() {
+            const slotBet = Math.floor(balance * 0.4);
+            slotBetInput.value = slotBet.toLocaleString();
+        }
+        
+        function createSymbolSVG(type) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            
+            let shape;
+            switch(type) {
+                case 'circle':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    shape.setAttribute('cx', '50');
+                    shape.setAttribute('cy', '50');
+                    shape.setAttribute('r', '35');
+                    break;
+                case 'square':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    shape.setAttribute('x', '15');
+                    shape.setAttribute('y', '15');
+                    shape.setAttribute('width', '70');
+                    shape.setAttribute('height', '70');
+                    break;
+                case 'triangle':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shape.setAttribute('points', '50,15 85,85 15,85');
+                    break;
+                case 'diamond':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shape.setAttribute('points', '50,10 90,50 50,90 10,50');
+                    break;
+                case 'star':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shape.setAttribute('points', '50,10 61,40 92,40 67,60 78,90 50,70 22,90 33,60 8,40 39,40');
+                    break;
+                case 'hexagon':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    shape.setAttribute('points', '50,10 85,30 85,70 50,90 15,70 15,30');
+                    break;
+                case 'cross':
+                    shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    shape.setAttribute('d', 'M35,15 L65,15 L65,35 L85,35 L85,65 L65,65 L65,85 L35,85 L35,65 L15,65 L15,35 L35,35 Z');
+                    break;
+            }
+            
+            shape.setAttribute('fill', 'none');
+            shape.setAttribute('stroke', '#00ff9d');
+            shape.setAttribute('stroke-width', '3');
+            svg.appendChild(shape);
+            
+            return svg;
+        }
+        
+        let gameStarted = false;
+        
+        document.getElementById('gameSelectBtn').addEventListener('click', () => {
+            const modal = document.getElementById('gameSelectModal');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+        });
+        
+        document.getElementById('gameSelectModal').addEventListener('click', (e) => {
+            if (e.target.id === 'gameSelectModal') {
+                const modal = document.getElementById('gameSelectModal');
+                modal.classList.remove('active');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300);
+            }
+        });
+        
+        window.startGame = (game) => {
+            gameStarted = true;
+            currentGame = game;
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameSelectModal').classList.remove('active');
+            
+            document.querySelector('.game-container').classList.add('active');
+            document.getElementById('hamburgerMenu').classList.add('active');
+            document.querySelector('.help-icon').style.display = 'flex';
+            document.getElementById('cheatPanel').style.display = 'flex';
+            
+            canvas.style.display = (game === 'plinko') ? 'block' : 'none';
+            document.getElementById('ladderContainer').classList.toggle('active', game === 'ladder');
+            document.getElementById('slotContainer').classList.toggle('active', game === 'slot');
+            
+            document.getElementById('plinkoControls').style.display = (game === 'plinko') ? 'flex' : 'none';
+            document.getElementById('ladderControls').style.display = (game === 'ladder') ? 'flex' : 'none';
+            document.getElementById('slotControls').style.display = (game === 'slot') ? 'flex' : 'none';
+            
+            if (game === 'plinko') dropBtn.innerText = '베팅하기';
+            else if (game === 'ladder') dropBtn.innerText = '게임 시작';
+            else if (game === 'slot') {
+                dropBtn.innerText = '스핀';
+                updateSlotBetAmount();
+            }
+            
+            dropBtn.disabled = (game === 'ladder');
+            if (game === 'ladder') resetLadderGame();
+            if (game === 'slot') initSlotMachine();
+            if (game === 'plinko') {
+                resizeCanvas();
+                initBoard();
+            }
+            
+            updateCheatButtonText();
+            
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            if (game === 'plinko') document.querySelector('.menu-item:nth-child(1)').classList.add('active');
+            else if (game === 'ladder') document.querySelector('.menu-item:nth-child(2)').classList.add('active');
+            else if (game === 'slot') document.querySelector('.menu-item:nth-child(3)').classList.add('active');
+        };
+
+        const gameRules = {
+            plinko: {
+                title: 'Plinko 게임 이용 방법',
+                text: `
+                    <ul>
+                        <li>원하는 난이도와 베팅 금액을 설정한 후 '베팅하기' 버튼을 눌러 공을 떨어뜨립니다.</li>
+                        <li>공이 흰 점에 부딪히면서 떨어지고 배수 블럭에 도달하면, 해당 배수에 따라 상금이 지급됩니다.</li>
+                        <li>난이도가 높을수록 더 높은 배수를 받을 수 있지만, 최소 베팅 금액도 높아집니다.</li>
+                        <li>배수 블럭을 ${window.innerWidth <= 768 ? '터치' : '마우스 호버'}하면 해당 배수의 확률과 예상 수익을 확인할 수 있습니다.</li>
+                    </ul>
+                `
+            },
+            ladder: {
+                title: '사다리 게임 이용 방법',
+                text: `
+                    <ul>
+                        <li>홀 또는 짝 중 하나를 선택한 후 '게임 시작' 버튼을 누릅니다.</li>
+                        <li>3초 카운트다운 후 선택한 위치에서 공이 출발합니다.</li>
+                        <li>공이 가로선을 만나면 반대편으로 이동하며 최종 도착지가 결정됩니다.</li>
+                        <li>선택한 위치와 최종 도착지가 일치하면 베팅 금액의 2배를 획득하고, 틀리면 베팅 금액의 4배를 잃습니다.</li>
+                    </ul>
+                `
+            },
+            slot: {
+                title: '슬롯머신 이용 방법',
+                text: `
+                    <ul>
+                        <li>베팅 금액은 보유 자산의 40%로 자동 설정됩니다.</li>
+                        <li>'스핀' 버튼을 눌러 릴을 돌립니다.</li>
+                        <li>3개의 릴이 동시에 회전하다가 멈추며 중앙 라인의 심볼이 결정됩니다.</li>
+                        <li>3개의 심볼이 모두 같으면 승리! 심볼에 따라 배당이 다릅니다.</li>
+                        <li>배당표: ○(10배), □(20배), △(40배), ◇(80배), ☆(160배), ⬡(320배), +(640배)</li>
+                    </ul>
+                `
+            }
+        };
+
+        window.showRuleModal = () => {
+            const modal = document.getElementById('ruleModal');
+            const title = document.getElementById('ruleTitle');
+            const text = document.getElementById('ruleText');
+            
+            title.innerText = gameRules[currentGame].title;
+            text.innerHTML = gameRules[currentGame].text;
+            modal.classList.add('active');
+        };
+
+        window.closeRuleModal = () => {
+            document.getElementById('ruleModal').classList.remove('active');
+        };
+
+        document.getElementById('ruleModal').addEventListener('click', (e) => {
+            if (e.target.id === 'ruleModal') {
+                closeRuleModal();
+            }
+        });
+
+        function checkAndShowErrors(bet) {
+            let curBetErr;
+            if (currentGame === 'plinko') curBetErr = document.getElementById('betErrorPlinko');
+            else if (currentGame === 'ladder') curBetErr = document.getElementById('betErrorLadder');
+            else curBetErr = document.getElementById('betErrorSlot');
+
+            let minAllowed;
+            if (currentGame === 'plinko') minAllowed = PLINKO_MIN_BETS[currentRisk];
+            else if (currentGame === 'ladder') minAllowed = LADDER_MIN_BET;
+            else minAllowed = 0;
+
+            let hasError = false;
+
+            if (currentGame !== 'slot' && bet < minAllowed) { 
+                curBetErr.innerText = `최소 베팅 금액은 ₩ ${minAllowed.toLocaleString()}입니다`;
+                curBetErr.style.display = 'block'; 
+                hasError = true; 
+                setTimeout(() => { curBetErr.style.display = 'none'; }, 2000);
+            } 
+            if (balance < bet) { 
+                balanceError.style.display = 'block'; 
+                hasError = true; 
+                setTimeout(() => { balanceError.style.display = 'none'; }, 2000);
+            } 
+            return hasError;
+        }
+
+        const ROWS = 12; const spacing = 34; const pegRadius = 2.5; const ballRadius = 6.0;
+        const gravity = 0.25; const friction = 0.98; const restitution = 0.52;
+
+        const riskData = {
+            low: { mults: [10, 3, 1.6, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 1.6, 3, 10], weights: [0.0244, 0.2930, 1.6113, 5.3711, 12.0850, 19.3359, 22.5586, 19.3359, 12.0850, 5.3711, 1.6113, 0.2930, 0.0244], colors: ['#4ade80','#55e37a','#74e96d','#96f05f','#bef650','#ebfc3f','#ffff22','#ebfc3f','#bef650','#96f05f','#74e96d','#55e37a','#4ade80'] },
+            med: { mults: [33, 11, 4, 2, 1.1, 0.6, 0.3, 0.6, 1.1, 2, 4, 11, 33], weights: [0.0244, 0.2930, 1.6113, 5.3711, 12.0850, 19.3359, 22.5866, 19.3359, 12.0850, 5.3711, 1.6113, 0.2930, 0.0244], colors: ['#fb923c','#fba245','#fbb24f','#fbc259','#fbd263','#fbe26d','#fcf277','#fbe26d','#fbd263','#fbc259','#fbb24f','#fba245','#fb923c'] },
+            high: { mults: [170, 24, 8.1, 2, 0.7, 0.4, 0.2, 0.4, 0.7, 2, 8.1, 24, 170], weights: [0.0244, 0.2930, 1.6113, 5.3711, 12.0850, 19.3359, 22.5586, 19.3359, 12.0850, 5.3711, 1.6113, 0.2930, 0.0244], colors: ['#ef4444','#f0573e','#f16a38','#f27d32','#f3902c','#f4a326','#f5b620','#f4a326','#f3902c','#f27d32','#f16a38','#f0573e','#ef4444'] }
+        };
+
+        let currentRisk = 'low'; let pegs = [], balls = [], bins = [];
+
+        window.toggleMenu = () => {
+            document.getElementById('menuOverlay').classList.toggle('active');
+            document.getElementById('hamburgerIcon').classList.toggle('active');
+        };
+
+        window.switchGame = (game, element) => {
+            if ((currentGame === 'plinko' && balls.length > 0) || (currentGame === 'ladder' && isLadderAnimating) || (currentGame === 'slot' && isSlotSpinning)) {
+                const gameError = document.getElementById('gameChangeError');
+                gameError.style.display = 'block';
+                setTimeout(() => { gameError.style.display = 'none'; }, 2500);
+                return;
+            }
+            currentGame = game;
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            if (element) element.classList.add('active');
+            
+            canvas.style.display = (game === 'plinko') ? 'block' : 'none';
+            document.getElementById('ladderContainer').classList.toggle('active', game === 'ladder');
+            document.getElementById('slotContainer').classList.toggle('active', game === 'slot');
+            
+            document.getElementById('plinkoControls').style.display = (game === 'plinko') ? 'flex' : 'none';
+            document.getElementById('ladderControls').style.display = (game === 'ladder') ? 'flex' : 'none';
+            document.getElementById('slotControls').style.display = (game === 'slot') ? 'flex' : 'none';
+            
+            if (game === 'plinko') {
+                dropBtn.innerText = '베팅하기';
+                resizeCanvas();
+                initBoard();
+            }
+            else if (game === 'ladder') dropBtn.innerText = '게임 시작';
+            else if (game === 'slot') {
+                dropBtn.innerText = '스핀';
+                updateSlotBetAmount();
+            }
+            
+            dropBtn.disabled = (game === 'ladder');
+            if (game === 'ladder') resetLadderGame();
+            if (game === 'slot') initSlotMachine();
+            toggleMenu();
+        };
+
+        document.addEventListener('click', (e) => {
+            const menuOverlay = document.getElementById('menuOverlay');
+            const hamburgerMenu = document.getElementById('hamburgerMenu');
+            
+            if (menuOverlay.classList.contains('active') && 
+                !menuOverlay.contains(e.target) && 
+                !hamburgerMenu.contains(e.target)) {
+                toggleMenu();
+            }
+        });
+
+        window.selectChoice = (choice, element) => {
+            if (isLadderAnimating) return;
+            ladderChoice = choice;
+            document.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('selected'));
+            if (element) element.classList.add('selected');
+            dropBtn.disabled = false;
+        };
+
+        function resetLadderGame() {
+            ladderChoice = null; isLadderAnimating = false;
+            document.getElementById('ladderContent').innerHTML = `
+                <div class="choice-buttons">
+                    <button class="choice-btn" onclick="selectChoice('odd', this)">홀</button>
+                    <button class="choice-btn" onclick="selectChoice('even', this)">짝</button>
+                </div>`;
+            dropBtn.disabled = true;
+        }
+
+        async function startLadderGame() {
+            const bet = getRawValue(ladderBetInput);
+            if (checkAndShowErrors(bet)) return;
+            balance -= bet; 
+            balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+            if (currentGame === 'slot') updateSlotBetAmount();
+            isLadderAnimating = true; dropBtn.disabled = true;
+            const content = document.getElementById('ladderContent');
+            for (let i = 3; i > 0; i--) {
+                content.innerHTML = `<div class="countdown">${i}</div>`;
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            content.innerHTML = ''; content.appendChild(ladderCanvas);
+            const final = await drawLadderAnimation(ladderChoice);
+            const result = final === 'left' ? 'odd' : 'even';
+            const isWin = result === ladderChoice;
+            content.removeChild(ladderCanvas);
+            isLadderAnimating = false;
+            if (isWin) {
+                balance += bet * 2; 
+                balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+                if (currentGame === 'slot') updateSlotBetAmount();
+                content.innerHTML = `<div class="result-message win">성공</div><button class="reset-btn" onclick="resetLadderGame(); dropBtn.disabled = false;">다시 하기</button>`;
+            } else {
+                balance -= bet * 3;
+                balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+                if (currentGame === 'slot') updateSlotBetAmount();
+                content.innerHTML = `<div class="result-message lose">실패</div><button class="reset-btn" onclick="resetLadderGame(); dropBtn.disabled = false;">다시 하기</button>`;
+            }
+        }
+
+        async function drawLadderAnimation(userChoice) {
+            const w = ladderCanvas.width, h = ladderCanvas.height;
+            const startY = h * 0.125, endY = h * 0.875;
+            const leftX = w * 0.3325, rightX = w * 0.665;
+            const horCount = Math.floor(Math.random() * 4) + 5;
+            const stepY = (endY - startY) / (horCount + 1);
+            const horizontalLines = Array.from({length: horCount}, (_, i) => ({ y: startY + stepY * (i+1) }));
+            let curX = userChoice === 'odd' ? leftX : rightX, curY = startY, isOnLeft = (userChoice === 'odd');
+            const path = [];
+            horizontalLines.forEach(line => {
+                path.push({ x: curX, y: line.y, dir: 'v' });
+                curX = isOnLeft ? rightX : leftX; isOnLeft = !isOnLeft;
+                path.push({ x: curX, y: line.y, dir: 'h' });
+            });
+            path.push({ x: curX, y: endY, dir: 'v' });
+            curX = userChoice === 'odd' ? leftX : rightX; curY = startY;
+            
+            const fontSize = Math.max(12, w * 0.05);
+            
+            for (let p of path) {
+                const steps = p.dir === 'v' ? 30 : 20;
+                const sX = curX, sY = curY;
+                for (let s = 0; s <= steps; s++) {
+                    await new Promise(r => setTimeout(r, 20));
+                    const t = s / steps;
+                    if (p.dir === 'v') curY = sY + (p.y - sY) * t; else curX = sX + (p.x - sX) * t;
+                    ladderCtx.clearRect(0,0,w,h);
+                    ladderCtx.strokeStyle = '#fff'; ladderCtx.lineWidth = Math.max(2, w * 0.0075);
+                    ladderCtx.beginPath(); ladderCtx.moveTo(leftX, startY); ladderCtx.lineTo(leftX, endY); ladderCtx.stroke();
+                    ladderCtx.beginPath(); ladderCtx.moveTo(rightX, startY); ladderCtx.lineTo(rightX, endY); ladderCtx.stroke();
+                    ladderCtx.strokeStyle = '#00ff9d';
+                    horizontalLines.forEach(l => { ladderCtx.beginPath(); ladderCtx.moveTo(leftX, l.y); ladderCtx.lineTo(rightX, l.y); ladderCtx.stroke(); });
+                    ladderCtx.fillStyle = '#fff'; ladderCtx.font = `bold ${fontSize}px Arial`; ladderCtx.textAlign = 'center';
+                    ladderCtx.fillText('홀', leftX, startY - fontSize * 0.75); ladderCtx.fillText('짝', rightX, startY - fontSize * 0.75);
+                    ladderCtx.fillText('홀', leftX, endY + fontSize * 1.5); ladderCtx.fillText('짝', rightX, endY + fontSize * 1.5);
+                    ladderCtx.fillStyle = '#00ff9d'; ladderCtx.shadowBlur = 15; ladderCtx.shadowColor = '#00ff9d';
+                    const ballSize = Math.max(6, w * 0.02);
+                    ladderCtx.beginPath(); ladderCtx.arc(curX, curY, ballSize, 0, Math.PI*2); ladderCtx.fill(); ladderCtx.shadowBlur = 0;
+                }
+            }
+            await new Promise(r => setTimeout(r, 500));
+            return curX === leftX ? 'left' : 'right';
+        }
+
+        function initSlotMachine() {
+            for (let i = 1; i <= 3; i++) {
+                const strip = document.getElementById(`strip${i}`);
+                strip.innerHTML = '';
+                for (let j = 0; j < 30; j++) {
+                    const symbolDiv = document.createElement('div');
+                    symbolDiv.className = 'slot-symbol';
+                    const symbolType = slotSymbols[j % slotSymbols.length];
+                    symbolDiv.appendChild(createSymbolSVG(symbolType));
+                    strip.appendChild(symbolDiv);
+                }
+                strip.style.top = '0px';
+            }
+            document.getElementById('slotResult').innerText = '';
+        }
+
+        async function spinSlot() {
+            if (isSlotSpinning) return;
+            
+            updateSlotBetAmount();
+            const bet = getRawValue(slotBetInput);
+            
+            if (checkAndShowErrors(bet)) return;
+            
+            balance -= bet;
+            balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+            updateSlotBetAmount();
+            
+            isSlotSpinning = true;
+            dropBtn.disabled = true;
+            
+            const results = [
+                Math.floor(Math.random() * slotSymbols.length),
+                Math.floor(Math.random() * slotSymbols.length),
+                Math.floor(Math.random() * slotSymbols.length)
+            ];
+            
+            const spinDuration = 2000;
+            const startTime = Date.now();
+            
+            const reel = document.querySelector('.slot-reel');
+            const symbolHeight = reel ? reel.offsetHeight / 3 : 100;
+            
+            const finalPositions = results.map(targetSymbol => -(targetSymbol * symbolHeight + symbolHeight));
+            
+            const animateAll = () => {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                
+                for (let i = 1; i <= 3; i++) {
+                    const strip = document.getElementById(`strip${i}`);
+                    const finalPosition = finalPositions[i - 1];
+                    const totalSpin = -(symbolHeight * 21) + finalPosition;
+                    const currentPos = totalSpin * easeProgress;
+                    
+                    strip.style.transition = 'none';
+                    strip.style.top = currentPos + 'px';
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animateAll);
+                } else {
+                    for (let i = 1; i <= 3; i++) {
+                        const strip = document.getElementById(`strip${i}`);
+                        strip.style.top = finalPositions[i - 1] + 'px';
+                    }
+                    checkSlotResult(results, bet);
+                }
+            };
+            
+            animateAll();
+        }
+        
+        function checkSlotResult(results, bet) {
+            const resultSymbols = results.map(idx => slotSymbols[idx]);
+            const resultString = resultSymbols.join('');
+            
+            const payout = slotPayouts[resultString];
+            const resultEl = document.getElementById('slotResult');
+            
+            if (payout) {
+                const winAmount = bet * payout;
+                balance += winAmount;
+                balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+                updateSlotBetAmount();
+                resultEl.innerText = '성공';
+                resultEl.style.color = '#00ff9d';
+            } else {
+                resultEl.innerText = '실패';
+                resultEl.style.color = '#ef4444';
+            }
+            
+            isSlotSpinning = false;
+            dropBtn.disabled = false;
+        }
+
+        function initBoard() {
+            pegs = []; bins = [];
+            const sY = 50; 
+            for (let i = 0; i < ROWS; i++) {
+                const count = i + 3; const sX = 580 / 2 - ((count - 1) * spacing) / 2;
+                for (let j = 0; j < count; j++) pegs.push({ x: sX + j * spacing, y: sY + i * spacing });
+            }
+            for(let i = 0; i < 13; i++) {
+                const col = riskData[currentRisk].colors[i];
+                bins.push({ x: 580/2 - (13*spacing)/2 + (i*spacing) + 2, y: sY + (ROWS*spacing) - 18, width: spacing - 4, height: 24, mult: riskData[currentRisk].mults[i], weight: riskData[currentRisk].weights[i], color: col, rgb: hexToRgb(col), active: 0, glowFactor: 0 });
+            }
+            const minBet = PLINKO_MIN_BETS[currentRisk];
+            plinkoBetLabel.innerText = `베팅 금액 (최소 ₩ ${minBet.toLocaleString()})`;
+            betInput.value = minBet.toLocaleString(); 
+        }
+
+        function hexToRgb(h) {
+            const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);
+            return r ? { r: parseInt(r[1], 16), g: parseInt(r[2], 16), b: parseInt(r[3], 16) } : { r: 0, g: 0, b: 0 };
+        }
+
+        window.changeRisk = (risk, btn) => {
+            if (balls.length > 0) {
+                riskErrorMsg.innerText = "게임 도중에는 난이도 변경을 할 수 없습니다";
+                riskErrorMsg.style.display = 'block';
+                setTimeout(() => { riskErrorMsg.style.display = 'none'; }, 2500);
+                return;
+            }
+            if (!unlockedRisks[risk]) {
+                if (balance >= UNLOCK_COSTS[risk]) {
+                    unlockedRisks[risk] = true;
+                    btn.classList.remove('locked');
+                    btn.classList.add('unlocked');
+                } else {
+                    const costText = risk === 'med' ? '20만원' : '3백만원';
+                    riskErrorMsg.innerText = `${risk === 'med' ? '중간' : '높음'} 난이도는 ${costText}이 필요합니다`;
+                    riskErrorMsg.style.display = 'block';
+                    setTimeout(() => { riskErrorMsg.style.display = 'none'; }, 2500);
+                    return;
+                }
+            }
+            document.querySelectorAll('#riskSelector button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active'); 
+            currentRisk = risk; 
+            initBoard();
+        };
+
+        // 터치 이벤트 (모바일)
+        canvas.addEventListener('touchstart', (e) => {
+            if(currentGame !== 'plinko') return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mx = (touch.clientX - rect.left) * scaleX;
+            const my = (touch.clientY - rect.top) * scaleY;
+            
+            bins.forEach(bin => {
+                if (mx > bin.x && mx < bin.x + bin.width && my > bin.y && my < bin.y + bin.height) {
+                    bin.hover = true;
+                    const win = Math.floor(getRawValue(betInput) * bin.mult);
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = (touch.clientX + 15) + 'px';
+                    tooltip.style.top = (touch.clientY - 80) + 'px';
+                    tooltip.style.borderColor = bin.color;
+                    tooltip.innerHTML = `<div>배수: <b style="color:${bin.color}">${bin.mult}x</b></div><div>확률: <b style="color:#e0ffff">${bin.weight}%</b></div><div style="border-top: 1px solid #333; margin-top: 5px; padding-top: 5px;">예상 수익: <b style="color:#00ff9d">₩ ${win.toLocaleString()}</b></div>`;
+                } else {
+                    bin.hover = false;
+                }
+            });
+        });
+
+        canvas.addEventListener('touchend', () => {
+            tooltip.style.display = 'none';
+            bins.forEach(bin => bin.hover = false);
+        });
+
+        // 마우스 이벤트 (PC)
+        canvas.addEventListener('mousemove', (e) => {
+            if(currentGame !== 'plinko') return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+            let found = false;
+            bins.forEach(bin => {
+                if (mx > bin.x && mx < bin.x + bin.width && my > bin.y && my < bin.y + bin.height) {
+                    bin.hover = true; found = true;
+                    const win = Math.floor(getRawValue(betInput) * bin.mult);
+                    tooltip.style.display = 'block'; 
+                    tooltip.style.left = (e.clientX + 15) + 'px'; 
+                    tooltip.style.top = (e.clientY + 15) + 'px';
+                    tooltip.style.borderColor = bin.color;
+                    tooltip.innerHTML = `<div>배수: <b style="color:${bin.color}">${bin.mult}x</b></div><div>확률: <b style="color:#e0ffff">${bin.weight}%</b></div><div style="border-top: 1px solid #333; margin-top: 5px; padding-top: 5px;">예상 수익: <b style="color:#00ff9d">₩ ${win.toLocaleString()}</b></div>`;
+                } else bin.hover = false;
+            });
+            if (!found) tooltip.style.display = 'none';
+        });
+
+        class Ball {
+            constructor(bet, targetIdx) {
+                const tX = bins[targetIdx].x + bins[targetIdx].width/2;
+                this.x = canvas.width/2 + (Math.random()-0.5)*5; this.y = 20;
+                this.vx = (tX > canvas.width/2 ? 0.35 : -0.35) + (Math.random()-0.5)*0.4; this.vy = 0;
+                this.bet = bet; this.settled = false; this.opacity = 1;
+            }
+            update() {
+                if (this.settled) { this.opacity -= 0.035; return; }
+                this.vy += gravity; this.vx *= friction; this.vy *= friction; this.x += this.vx; this.y += this.vy;
+                pegs.forEach(p => {
+                    const dx = this.x - p.x, dy = this.y - p.y, dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < ballRadius + pegRadius) {
+                        const a = Math.atan2(dy, dx);
+                        this.vx = Math.cos(a) * 2.8 * restitution + (Math.random()-0.5)*0.2;
+                        this.vy = Math.sin(a) * 2.8 * restitution;
+                    }
+                });
+                bins.forEach(b => {
+                    if (this.y > b.y && this.x > b.x && this.x < b.x + b.width && !this.settled) {
+                        this.settled = true; balance += Math.floor(this.bet * b.mult);
+                        balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+                        if (currentGame === 'slot') updateSlotBetAmount();
+                        b.active = 20;
+                    }
+                });
+            }
+            draw() {
+                if (this.opacity <= 0) return;
+                ctx.save(); ctx.globalAlpha = this.opacity; ctx.beginPath(); ctx.arc(this.x, this.y, ballRadius, 0, Math.PI*2);
+                ctx.fillStyle = '#00ff9d'; ctx.shadowBlur = 10; ctx.shadowColor = '#00ff9d'; ctx.fill(); ctx.restore();
+            }
+        }
+
+        function getWeightedIndex() {
+            const weights = riskData[currentRisk].weights;
+            const total = weights.reduce((a, b) => a + b, 0);
+            let r = Math.random() * total;
+            for (let i = 0; i < weights.length; i++) {
+                if (r < weights[i]) return i;
+                r -= weights[i];
+            }
+            return 6;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if(currentGame === 'plinko') {
+                ctx.fillStyle = "rgba(255,255,255,0.7)";
+                pegs.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, pegRadius, 0, Math.PI*2); ctx.fill(); });
+                bins.forEach(b => {
+                    ctx.save();
+                    if (b.hover || b.active > 0) { if (b.glowFactor < 1) b.glowFactor += 0.12; }
+                    else { if (b.glowFactor > 0) b.glowFactor -= 0.12; }
+                    const r = Math.round(b.rgb.r + (255-b.rgb.r)*b.glowFactor);
+                    const g = Math.round(b.rgb.g + (255-b.rgb.g)*b.glowFactor);
+                    const bl = Math.round(b.rgb.b + (255-b.rgb.b)*b.glowFactor);
+                    ctx.shadowBlur = 20 * b.glowFactor; ctx.shadowColor = `rgba(255,255,255,${b.glowFactor})`;
+                    ctx.fillStyle = `rgb(${r},${g},${bl})`; if(b.active > 0) b.active--;
+                    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.width, b.height, 4); ctx.fill();
+                    ctx.shadowBlur = 0; ctx.fillStyle = "#000"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+                    ctx.fillText(b.mult + "x", b.x + b.width/2, b.y + 17); ctx.restore();
+                });
+                balls.forEach((b, i) => { b.update(); b.draw(); if(b.opacity <= 0) balls.splice(i, 1); });
+            }
+            requestAnimationFrame(draw);
+        }
+
+        dropBtn.addEventListener('click', () => {
+            if (currentGame === 'plinko') {
+                const bet = getRawValue(betInput);
+                if (checkAndShowErrors(bet)) return;
+                balance -= bet; balanceEl.innerText = `₩ ${balance.toLocaleString()}`;
+                if (currentGame === 'slot') updateSlotBetAmount();
+                balls.push(new Ball(bet, getWeightedIndex()));
+            } else if (currentGame === 'ladder') {
+                startLadderGame();
+            } else if (currentGame === 'slot') {
+                spinSlot();
+            }
+        });
+
+        // 화면 크기 변경 시 반응형 처리
+        window.addEventListener('resize', () => {
+            if (currentGame === 'plinko') {
+                resizeCanvas();
+            }
+            updateCheatButtonText();
+        });
+
+        draw();
+    </script>
+</body>
+</html>
